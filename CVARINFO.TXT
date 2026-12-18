@@ -1,0 +1,44 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+// Category Toggles
+user bool outline_toggle_health = true;
+user bool outline_toggle_armor = true;
+user bool outline_toggle_weapon = true;
+user bool outline_toggle_keys = true;
+user bool outline_toggle_players = true;
+user bool outline_toggle_default = true;
+
+// Outline speeds
+user float outline_pulse_speed = 1.0;
+
+// Health (Red: #FF0000)
+user int outline_health_r = 255;
+user int outline_health_g = 0;
+user int outline_health_b = 0;
+
+// Armor (Blue: #0000FF)
+user int outline_armor_r = 0;
+user int outline_armor_g = 0;
+user int outline_armor_b = 255;
+
+// Weapons (Green: #00FF00)
+user int outline_weapon_r = 0;
+user int outline_weapon_g = 255;
+user int outline_weapon_b = 0;
+
+// Keys & Powerups (Pink: #800080)
+user int outline_keys_r = 128;
+user int outline_keys_g = 0;
+user int outline_keys_b = 128;
+
+// Players (Green: #00FF00)
+user int outline_players_r = 0;
+user int outline_players_g = 255;
+user int outline_players_b = 0;
+
+// Other Items (Yellow: #FFFF00)
+user int outline_default_r = 255;
+user int outline_default_g = 255;
+user int outline_default_b = 0;

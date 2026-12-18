@@ -1,0 +1,64 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+OptionMenu "ItemOutlineSettingsMenu"
+{
+	Title "Item Outline Options"
+	  
+	Slider "Pulse Speed Multiplier", "outline_pulse_speed", 0.0, 3.0, 0.1, 1
+
+	StaticText ""
+	StaticText "Health Color:"
+	Option "Enable Outline?", "outline_toggle_health", "OnOff"
+	Slider "Red: ",		"outline_health_r", 0, 255, 5, 0
+	Slider "Green: ",	"outline_health_g", 0, 255, 5, 0
+	Slider "Blue: ",	"outline_health_b", 0, 255, 5, 0
+
+	StaticText ""
+	StaticText "Armor Color:"
+	Option "Enable Outline?", "outline_toggle_armor", "OnOff"
+	Slider "Red: ",		"outline_armor_r", 0, 255, 5, 0
+	Slider "Green: ",	"outline_armor_g", 0, 255, 5, 0
+	Slider "Blue: ",	"outline_armor_b", 0, 255, 5, 0
+
+	StaticText ""
+	StaticText "Weapons Color:"
+	Option "Enable Outline?", "outline_toggle_weapon", "OnOff"
+	Slider "Red: ",		"outline_weapon_r", 0, 255, 5, 0
+	Slider "Green: ",	"outline_weapon_g", 0, 255, 5, 0
+	Slider "Blue: ",	"outline_weapon_b", 0, 255, 5, 0
+
+	StaticText ""
+    StaticText "Keys & Powerups Color:"
+	Option "Enable Outline?", "outline_toggle_keys", "OnOff"
+    Slider "Red: ",		"outline_keys_r", 0, 255, 5, 0
+    Slider "Green: ",	"outline_keys_g", 0, 255, 5, 0
+    Slider "Blue: ",	"outline_keys_b", 0, 255, 5, 0
+
+	StaticText ""
+	StaticText "Players Color:"
+	Option "Enable Outline?", "outline_toggle_players", "OnOff"
+	Slider "Red: ",		"outline_players_r", 0, 255, 5, 0
+	Slider "Green: ",	"outline_players_g", 0, 255, 5, 0
+	Slider "Blue: ",	"outline_players_b", 0, 255, 5, 0
+
+	StaticText ""
+	StaticText "Ammo & Other Color:"
+	Option "Enable Outline?", "outline_toggle_default", "OnOff"
+	Slider "Red: ",		"outline_default_r", 0, 255, 5, 0
+	Slider "Green: ",	"outline_default_g", 0, 255, 5, 0
+	Slider "Blue: ",	"outline_default_b", 0, 255, 5, 0
+	
+	StaticText ""
+	Command "Reset All Settings to Default", "outline_pulse_speed outline_toggle_players outline_toggle_health outline_toggle_weapon outline_toggle_armor outline_toggle_keys outline_toggle_default outline_health_r outline_health_g outline_health_b outline_armor_r outline_armor_g outline_armor_b outline_weapon_r outline_weapon_g outline_weapon_b outline_keys_r outline_keys_g outline_keys_b outline_players_r outline_players_g outline_players_b outline_default_r outline_default_g outline_default_b"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+    Submenu "Item Outline by Forrixxx", "ItemOutlineSettingsMenu"
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================

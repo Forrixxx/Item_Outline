@@ -1,0 +1,190 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+version "4.10" 
+
+class ItemOutline : Actor
+{
+	Actor baseItem;
+	
+	Default
+	{
+		+BRIGHT 
+		-FLOATBOB 
+		RenderStyle "Stencil"; 
+		Alpha 1.0; 
+	}
+	
+	bool IsOutlineEnabled()
+	{
+		if (!baseItem) return false;
+
+		string cvarName = "outline_toggle_default";
+
+		if (baseItem is "PlayerPawn") 	cvarName = "outline_toggle_players";
+		else if (baseItem is "Health" || baseItem is "HealthPickup")	cvarName = "outline_toggle_health";
+		else if (baseItem is "Weapon")	cvarName = "outline_toggle_weapon";
+		else if (baseItem is "Armor" || baseItem is "BasicArmor" || baseItem is "BasicArmorBonus") cvarName = "outline_toggle_armor";
+		else if (baseItem is "Key" || baseItem is "PowerupGiver" || baseItem is "Powerup")	cvarName = "outline_toggle_keys";
+
+		CVar toggleCVar = CVar.GetCVar(cvarName, players[consoleplayer]);
+		return toggleCVar ? toggleCVar.GetBool() : true;
+	}
+
+	override void Tick()
+	{
+		if (!baseItem || baseItem.bDestroyed || (!baseItem.bSpecial && !(baseItem is "PlayerPawn")))
+		{
+			Destroy();
+			return;
+		}
+
+		if (baseItem.bFloatBob)
+		{
+			baseItem.bFloatBob = false;
+		}
+
+		Vector3 toCam = level.Vec3Diff(baseItem.Pos, players[consoleplayer].Camera.Pos);
+		Vector3 pushOffset = (0, 0, 0);
+
+		if (toCam.Length() > 0)
+		{
+			double dynamicPush = -0.10 * baseItem.scale.Y;
+			pushOffset = toCam.Unit() * dynamicPush;
+		}
+
+		SetOrigin(baseItem.Pos + pushOffset, false);
+
+		sprite = baseItem.sprite;
+		frame = baseItem.frame;
+		angle = baseItem.angle;
+		pitch = baseItem.pitch;
+		roll = baseItem.roll;
+		bFlatSprite = baseItem.bFlatSprite;
+		
+		if (baseItem == players[consoleplayer].Camera || !IsOutlineEnabled())
+		{
+			bInvisible = true;
+		}
+		else
+		{
+			bInvisible = baseItem.bInvisible;
+		}
+
+		bFloatBob = false;
+
+		TextureID tex;
+		bool flipped;
+		Vector2 texOffsets;
+		[tex, flipped, texOffsets] = baseItem.CurState.GetSpriteTexture(0);
+
+		if (tex.IsValid())
+		{
+			int texW, texH;
+			[texW, texH] = TexMan.GetSize(tex);
+
+			double strokePixels = 2; 
+
+			double offsetW = (texW > 0) ? (strokePixels / texW) : 0.05;
+			double offsetH = (texH > 0) ? (strokePixels / texH) : 0.05;
+
+			scale.X = baseItem.scale.X + (offsetW * baseItem.scale.X);
+			scale.Y = baseItem.scale.Y + (offsetH * baseItem.scale.Y);
+
+			spriteoffset.X = baseItem.spriteoffset.X; 
+			spriteoffset.Y = baseItem.spriteoffset.Y + (offsetH * texH * 0.5 * baseItem.scale.Y);
+		}
+		else
+		{
+			scale = baseItem.scale * 1.3;
+			spriteoffset.Y = baseItem.spriteoffset.Y;
+		}
+		
+		int currentConfigColor = ItemOutlineHandler.GetItemOutlineColor(baseItem);
+		SetShade(currentConfigColor);
+		
+		CVar speedCVar = CVar.GetCVar("outline_pulse_speed", players[consoleplayer]);
+		double speedMult = speedCVar ? speedCVar.GetFloat() : 1.0;
+
+		if (speedMult <= 0.0)
+		{
+			alpha = 1.0; 
+		}
+		else
+		{
+			double wave = Sin(level.time * (360.0 / 35.0) * speedMult);
+			alpha = 0.5 + (wave * 0.5);
+		}
+	}
+}
+
+class ItemOutlineHandler : EventHandler
+{
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!e.Thing) return;
+		
+		bool isInventoryItem = e.Thing.bSpecial && (e.Thing is "Inventory");
+		bool isPlayer = e.Thing is "PlayerPawn";
+		
+		if (!isInventoryItem && !isPlayer) return;
+		if (e.Thing is "ItemOutline") return;
+
+		e.Thing.bFloatBob = false;
+		e.Thing.bBright = true;
+
+		ItemOutline outline = ItemOutline(Actor.Spawn("ItemOutline", e.Thing.Pos));
+		if (outline)
+		{
+			outline.baseItem = e.Thing;
+			outline.bForceYBillboard = true;
+
+			int c = GetItemOutlineColor(e.Thing);
+			outline.SetShade(c);
+		}
+	}
+
+	static clearscope int GetRGBColor(string prefix)
+	{
+		CVar rCVar = CVar.GetCVar(prefix .. "_r", players[consoleplayer]);
+		CVar gCVar = CVar.GetCVar(prefix .. "_g", players[consoleplayer]);
+		CVar bCVar = CVar.GetCVar(prefix .. "_b", players[consoleplayer]);
+
+		int r = rCVar ? rCVar.GetInt() : 0;
+		int g = gCVar ? gCVar.GetInt() : 0;
+		int b = bCVar ? bCVar.GetInt() : 0;
+
+		return (r << 16) | (g << 8) | b;
+	}
+
+	static clearscope int GetItemOutlineColor(Actor item)
+	{
+		if (item is "PlayerPawn")
+		{
+			return GetRGBColor("outline_players");
+		}
+		if (item is "Health" || item is "HealthPickup")
+		{
+			return GetRGBColor("outline_health");
+		}
+		if (item is "Weapon")
+		{
+			return GetRGBColor("outline_weapon");
+		}
+		if (item is "Armor" || item is "BasicArmor" || item is "BasicArmorBonus")
+		{
+			return GetRGBColor("outline_armor");
+		}
+		if (item is "Key" || item is "PowerupGiver" || item is "Powerup")
+		{
+			return GetRGBColor("outline_keys");
+		}
+		
+		return GetRGBColor("outline_default");
+	}
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
