@@ -4,7 +4,7 @@ Due to engine limitations, the outline is slightly offset above the main item.
 
 In the options menu, you can adjust the outline's pulse rate (setting it to 0 stops the flashing completely) as well as the colors for each item category: health, armor, ammo, weapons, power-ups, and keys.
 
-Here is a mod showcase video on my YouTube channel: https://www.youtube.com/watch?v=0l9mr9sHmXQ
+[Here is a mod showcase video on my YouTube channel](https://www.youtube.com/watch?v=0l9mr9sHmXQ). 
 
 09.11.26 Update:
 
